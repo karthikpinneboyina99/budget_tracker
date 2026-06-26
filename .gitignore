@@ -1,0 +1,40 @@
+# ── Secrets / environment ────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# ── Python ───────────────────────────────────────────────────────────
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/**/*.pyc
+backend/**/*.pyo
+backend/.env
+
+# ── Database (SQLite + WAL journal files) ────────────────────────────
+# Covers spendlens.db AND every test_*.db created by pytest
+backend/storage/*.db
+backend/storage/*.db-shm
+backend/storage/*.db-wal
+
+# ── Uploaded bank statements / personal files ────────────────────────
+# Directories are kept via .gitkeep; every file inside is excluded
+backend/storage/uploads/*
+backend/storage/backups/*
+!backend/storage/uploads/.gitkeep
+!backend/storage/backups/.gitkeep
+
+# ── Next.js ──────────────────────────────────────────────────────────
+frontend/.next/
+frontend/node_modules/
+frontend/.env.local
+
+# ── General ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

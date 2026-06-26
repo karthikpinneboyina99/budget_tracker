@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SpendLens — design direction mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05060a;
+    --glass-bg: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.015));
+    --glass-border: rgba(255,255,255,.14);
+    --text-0:#f4f5f9; --text-1:#a9adba; --text-2:#6c7080;
+    --purple:#a78bfa; --teal:#2dd9b8; --coral:#fb8a5c; --amber:#fbbf45; --red:#ff6b6b; --blue:#5fa8ff; --green:#3ee08a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg-0); font-family:'Inter',sans-serif; color:var(--text-0);
+    min-height:100vh; position:relative; overflow-x:hidden;
+  }
+  .num{font-family:'Space Grotesk',sans-serif;}
+  .glow{position:fixed; border-radius:50%; filter:blur(100px); pointer-events:none; z-index:0;}
+  .glow1{width:620px; height:620px; background:var(--purple); opacity:.30; top:-220px; left:-160px;}
+  .glow2{width:520px; height:520px; background:var(--teal); opacity:.22; top:280px; right:-200px;}
+  .glow3{width:480px; height:480px; background:var(--coral); opacity:.18; bottom:-200px; left:25%;}
+  .grain{
+    position:fixed; inset:0; z-index:1; opacity:.05; pointer-events:none; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative; z-index:2; max-width:1180px; margin:0 auto; padding:30px 28px 70px;}
+  .glass{
+    background:var(--glass-bg); backdrop-filter:blur(28px) saturate(160%); -webkit-backdrop-filter:blur(28px) saturate(160%);
+    border:1px solid var(--glass-border); border-radius:22px;
+    box-shadow:0 26px 60px -20px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(0,0,0,.2);
+  }
+  /* nav */
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:14px 22px; margin-bottom:26px;}
+  .brand{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; letter-spacing:.2px;
+    background:linear-gradient(135deg,#cdbdff,#7fe9d4); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .nav-links{display:flex; gap:26px; font-size:14px; color:var(--text-1);}
+  .nav-links span.active{color:var(--text-0); font-weight:500; position:relative;}
+  .nav-links span.active:after{content:""; position:absolute; left:0; right:0; bottom:-16px; height:2px; border-radius:2px;
+    background:linear-gradient(90deg,var(--purple),var(--teal));}
+  .avatar{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--coral));
+    box-shadow:0 0 0 1px rgba(255,255,255,.18), 0 6px 16px -4px rgba(167,139,250,.6);}
+  /* hero budget */
+  .hero{padding:26px 28px; margin-bottom:20px; display:flex; justify-content:space-between; gap:26px; flex-wrap:wrap;}
+  .hero-left{flex:1; min-width:280px;}
+  .label{font-size:12.5px; color:var(--text-2); text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px;}
+  .hero-amount{font-size:38px; font-weight:600; line-height:1;}
+  .hero-amount .of{font-size:18px; color:var(--text-2); font-weight:500;}
+  .bar-track{height:14px; border-radius:10px; background:rgba(255,255,255,.06); margin:16px 0 10px; overflow:hidden;
+    border:1px solid rgba(255,255,255,.08); position:relative;}
+  .bar-fill{height:100%; width:81%; border-radius:10px; background:linear-gradient(90deg,var(--purple),var(--teal));
+    box-shadow:0 0 18px 1px rgba(94,217,184,.55);}
+  .caption{font-size:13px; color:var(--text-1);}
+  .caption b{color:var(--text-0); font-weight:500;}
+  .rings{display:flex; gap:18px; align-items:center;}
+  .ring-item{text-align:center;}
+  .ring-label{font-size:11px; color:var(--text-2); margin-top:6px;}
+  .ring-pct{font-size:12px; font-weight:600; margin-top:-58px; display:block;}
+  /* kpi row */
+  .kpi-row{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px;}
+  .kpi{padding:18px 20px;}
+  .kpi-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .kpi-icon{width:34px; height:34px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:15px;}
+  .kpi-val{font-size:24px; font-weight:600; margin-top:14px;}
+  .trend{font-size:12px; font-weight:600; padding:3px 8px; border-radius:8px;}
+  .trend.up{color:var(--green); background:rgba(62,224,138,.12);}
+  .trend.down{color:var(--red); background:rgba(255,107,107,.12);}
+  /* two column */
+  .cols{display:grid; grid-template-columns:1.4fr 1fr; gap:18px;}
+  .card{padding:22px 22px;}
+  .card + .card{margin-top:18px;}
+  .card-title{font-size:14px; font-weight:600; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;}
+  .card-title span.sub{font-size:12px; color:var(--text-2); font-weight:400;}
+  .tx-row{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid rgba(255,255,255,.06);}
+  .tx-row:first-child{border-top:none;}
+  .tx-left{display:flex; align-items:center; gap:12px;}
+  .tx-icon{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:14px;}
+  .tx-name{font-size:13.5px; font-weight:500;}
+  .tx-cat{font-size:11.5px; color:var(--text-2);}
+  .tx-amt{font-size:13.5px; font-weight:600;}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:8px 13px; border-radius:30px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); margin:4px 6px 4px 0;}
+  .pill b{color:var(--green); font-weight:600;}
+  .savings-badge{display:flex; align-items:center; gap:12px; margin-top:14px; padding:12px 14px; border-radius:14px;
+    background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.18);}
+  .savings-badge .num{font-size:20px; font-weight:600; color:#cdbdff;}
+  .chat-bubble{font-size:13px; line-height:1.5; padding:11px 14px; border-radius:14px; max-width:88%; margin-bottom:10px;}
+  .chat-bubble.ai{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-bottom-left-radius:4px;}
+  .chat-bubble.user{background:linear-gradient(135deg,rgba(167,139,250,.25),rgba(45,217,184,.18)); margin-left:auto; border-bottom-right-radius:4px;}
+  .chat-input{display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px 14px; border-radius:30px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);}
+  .chat-input input{background:none; border:none; outline:none; color:var(--text-0); font-size:13px; flex:1; font-family:'Inter',sans-serif;}
+  .send-btn{width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--teal));
+    display:flex; align-items:center; justify-content:center; font-size:13px; box-shadow:0 4px 12px -2px rgba(167,139,250,.6);}
+  .btn{font-size:13px; font-weight:500; padding:9px 16px; border-radius:30px; color:var(--text-0); cursor:pointer;
+    background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 1px 0 rgba(255,255,255,.2) inset, 0 8px 18px -8px rgba(0,0,0,.5);}
+</style>
+</head>
+<body>
+  <div class="glow glow1"></div>
+  <div class="glow glow2"></div>
+  <div class="glow glow3"></div>
+  <div class="grain"></div>
+
+  <div class="wrap">
+
+    <div class="nav glass">
+      <div class="brand">SpendLens</div>
+      <div class="nav-links">
+        <span class="active">Overview</span>
+        <span>Budget</span>
+        <span>Transactions</span>
+        <span>Subscriptions</span>
+        <span>Savings plan</span>
+      </div>
+      <div class="avatar"></div>
+    </div>
+
+    <div class="hero glass">
+      <div class="hero-left">
+        <div class="label">Monthly budget · June</div>
+        <div class="hero-amount num">₹28,400 <span class="of">/ ₹35,000 spent</span></div>
+        <div class="bar-track"><div class="bar-fill"></div></div>
+        <div class="caption"><b>₹6,600</b> left · 5 days remaining · on pace to land under budget</div>
+      </div>
+      <div class="rings">
+        <div class="ring-item">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#2dd9b8" stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="163.4" stroke-dashoffset="45.7" transform="rotate(-90 32 32)"/>
+          </svg>
+          <div class="ring-label">Groceries · 72%</div>
+        </div>
+        <div class="ring-item">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#ff6b6b" stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="163.4" stroke-dashoffset="6.5" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 6px rgba(255,107,107,.7))"/>
+          </svg>
+          <div class="ring-label">Dining · 96%</div>
+        </div>
+        <div class="ring-item">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#5fa8ff" stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="163.4" stroke-dashoffset="96.4" transform="rotate(-90 32 32)"/>
+          </svg>
+          <div class="ring-label">Transport · 41%</div>
+        </div>
+        <div class="ring-item">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#a78bfa" stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="163.4" stroke-dashoffset="0" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 6px rgba(167,139,250,.7))"/>
+          </svg>
+          <div class="ring-label">Subscriptions · 100%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="glass kpi">
+        <div class="kpi-top">
+          <div class="label">Total spent</div>
+          <div class="kpi-icon" style="background:rgba(167,139,250,.14); color:#cdbdff;">₹</div>
+        </div>
+        <div class="kpi-val num">₹28,400</div>
+        <span class="trend down">↓ 4% vs May</span>
+      </div>
+      <div class="glass kpi">
+        <div class="kpi-top">
+          <div class="label">Income</div>
+          <div class="kpi-icon" style="background:rgba(62,224,138,.14); color:#3ee08a;">+</div>
+        </div>
+        <div class="kpi-val num">₹42,000</div>
+        <span class="trend up">↑ steady</span>
+      </div>
+      <div class="glass kpi">
+        <div class="kpi-top">
+          <div class="label">Net saved</div>
+          <div class="kpi-icon" style="background:rgba(45,217,184,.14); color:#2dd9b8;">↑</div>
+        </div>
+        <div class="kpi-val num">₹13,600</div>
+        <span class="trend up">↑ 12% vs May</span>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="glass card">
+          <div class="card-title">Spending trend <span class="sub">last 6 months</span></div>
+          <svg width="100%" height="140" viewBox="0 0 480 140" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,95 L80,80 L160,100 L240,55 L320,70 L400,40 L480,52 L480,140 L0,140 Z" fill="url(#areaFill)"/>
+            <path d="M0,95 L80,80 L160,100 L240,55 L320,70 L400,40 L480,52" fill="none" stroke="#a78bfa" stroke-width="2.5"
+              style="filter:drop-shadow(0 0 6px rgba(167,139,250,.6))"/>
+          </svg>
+        </div>
+        <div class="glass card">
+          <div class="card-title">Recent transactions</div>
+          <div class="tx-row">
+            <div class="tx-left">
+              <div class="tx-icon" style="background:rgba(251,138,92,.14); color:#fb8a5c;">⋆</div>
+              <div><div class="tx-name">Swiggy · Pizza Hub</div><div class="tx-cat">Online Food Delivery</div></div>
+            </div>
+            <div class="tx-amt" style="color:var(--red);">-₹642</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-left">
+              <div class="tx-icon" style="background:rgba(45,217,184,.14); color:#2dd9b8;">⋆</div>
+              <div><div class="tx-name">BigBasket</div><div class="tx-cat">Groceries</div></div>
+            </div>
+            <div class="tx-amt" style="color:var(--red);">-₹589</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-left">
+              <div class="tx-icon" style="background:rgba(167,139,250,.14); color:#a78bfa;">⋆</div>
+              <div><div class="tx-name">Netflix</div><div class="tx-cat">Subscriptions</div></div>
+            </div>
+            <div class="tx-amt" style="color:var(--red);">-₹199</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-left">
+              <div class="tx-icon" style="background:rgba(62,224,138,.14); color:#3ee08a;">⋆</div>
+              <div><div class="tx-name">Salary credit</div><div class="tx-cat">Income</div></div>
+            </div>
+            <div class="tx-amt" style="color:var(--green);">+₹21,000</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="glass card">
+          <div class="card-title">AI savings plan</div>
+          <div style="font-size:13px; color:var(--text-1); line-height:1.6;">
+            Dining is trending ₹800 over budget this month, driven by three weekend dinners. Cutting one subscription and capping takeout would close the gap.
+          </div>
+          <div style="margin-top:14px;">
+            <div class="pill">Cancel Netflix <b>· save ₹199/mo</b></div>
+            <div class="pill">Cap dining at 2x/week <b>· save ₹900/mo</b></div>
+          </div>
+          <div class="savings-badge">
+            <div class="num num">₹1,840</div>
+            <div style="font-size:12px; color:var(--text-1);">projected monthly savings if applied</div>
+          </div>
+          <div style="margin-top:16px;"><span class="btn">Regenerate plan</span></div>
+        </div>
+
+        <div class="glass card">
+          <div class="card-title">Ask SpendLens</div>
+          <div class="chat-bubble ai">You're 96% through your dining budget with 5 days left in June — mostly from weekend dinners.</div>
+          <div class="chat-bubble user">What if I skip eating out this weekend?</div>
+          <div class="chat-bubble ai">You'd land at ₹27,900 total — about ₹500 under your overall budget.</div>
+          <div class="chat-input">
+            <input placeholder="Ask SpendLens anything..." />
+            <div class="send-btn">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
